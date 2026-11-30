@@ -12,6 +12,12 @@ Après connexion, le site affiche :
 
 Ouvrez `index.html` dans un navigateur, ou activez GitHub Pages (Settings > Pages > branche `main`, dossier `/`).
 
+## Application Android (APK)
+
+Le dossier `android/` contient une petite application qui affiche ce site hors ligne. À chaque envoi sur la branche `main`, GitHub Actions compile l'APK (onglet **Actions**) et le publie dans la release **apk-latest** (onglet **Releases**). Sur le téléphone, téléchargez `EcoSchool-Tlemcen.apk` et autorisez l'installation d'applications de source inconnue.
+
+L'APK est signé avec une clé de test : il s'installe sans problème mais ne peut pas être publié tel quel sur le Play Store.
+
 ## Limites
 
 - La connexion est vérifiée dans le navigateur. Elle sert de barrière d'accès, pas de sécurité : quelqu'un qui lit le code de la page peut la contourner. Ne mettez pas de données confidentielles dans ce site.

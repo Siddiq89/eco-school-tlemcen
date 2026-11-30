@@ -196,9 +196,22 @@ $("lgLogo").src = LOGO; $("hdLogo").src = LOGO;
 // decorative leaves on login band
 {let s=7,g="";const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<26;i++){const x=r()*400,y=r()*400,k=.5+r()*1.4,a=r()*360;g+=`<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})">${[0,90,180,270].map(t=>`<path transform="rotate(${t})" d="M0 0C-14-6-16-26 0-24C16-26 14-6 0 0Z" fill="#fff"/>`).join("")}</g>`}$("lgleaves").innerHTML=g}
 
+function sha256js(bytes){
+  const K=[],H=[];let n=2,c=0;const fr=x=>(x-Math.floor(x))*4294967296|0;
+  while(c<64){let p=true;for(let i=2;i*i<=n;i++)if(n%i===0){p=false;break}if(p){if(c<8)H[c]=fr(n**(1/2));K[c++]=fr(n**(1/3))}n++}
+  const l=bytes.length,m=new Uint8Array(((l+9+63)>>6)<<6);m.set(bytes);m[l]=0x80;const dv=new DataView(m.buffer);dv.setUint32(m.length-4,l*8);
+  const w=new Int32Array(64),r=(x,k)=>(x>>>k)|(x<<(32-k));
+  for(let o=0;o<m.length;o+=64){for(let i=0;i<16;i++)w[i]=dv.getInt32(o+i*4);
+    for(let i=16;i<64;i++){const a=w[i-15],b=w[i-2];w[i]=(w[i-16]+(r(a,7)^r(a,18)^(a>>>3))+w[i-7]+(r(b,17)^r(b,19)^(b>>>10)))|0}
+    let[a,b,c2,d,e,f,g,h]=H;
+    for(let i=0;i<64;i++){const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+w[i])|0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&b)^(a&c2)^(b&c2)))|0;h=g;g=f;f=e;e=(d+t1)|0;d=c2;c2=b;b=a;a=(t1+t2)|0}
+    H[0]=(H[0]+a)|0;H[1]=(H[1]+b)|0;H[2]=(H[2]+c2)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0}
+  return H.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("");
+}
 async function hash(u,p){
-  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("trefle|"+u+"|"+p));
-  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+  const data = new TextEncoder().encode("trefle|"+u+"|"+p);
+  try { if (crypto && crypto.subtle) { const b = await crypto.subtle.digest("SHA-256", data); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join(""); } } catch(e) {}
+  return sha256js(data);
 }
 $("lf").addEventListener("submit", async e => {
   e.preventDefault();

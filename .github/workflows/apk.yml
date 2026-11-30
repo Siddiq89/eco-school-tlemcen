@@ -1,0 +1,48 @@
+name: Construire l'APK Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Copier le site dans l'application
+        run: cp index.html android/app/src/main/assets/index.html
+
+      - name: Compiler l'APK
+        run: gradle -p android assembleRelease --no-daemon
+
+      - name: Renommer l'APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk EcoSchool-Tlemcen.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EcoSchool-Tlemcen-apk
+          path: EcoSchool-Tlemcen.apk
+
+      - name: Publier dans la release « apk-latest »
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk-latest --yes --cleanup-tag || true
+          gh release create apk-latest EcoSchool-Tlemcen.apk \
+            --title "Application Android Eco School" \
+            --notes "APK construit automatiquement depuis le commit ${GITHUB_SHA::7}." \
+            --latest
