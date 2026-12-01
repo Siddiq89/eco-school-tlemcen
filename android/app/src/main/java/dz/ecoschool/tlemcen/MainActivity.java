@@ -23,6 +23,7 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
+        s.setUserAgentString(s.getUserAgentString() + " EcoSchoolApp");
         s.setAllowFileAccess(true);
 
         web.setWebViewClient(new WebViewClient() {
